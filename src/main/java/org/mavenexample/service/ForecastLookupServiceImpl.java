@@ -3,6 +3,10 @@ package org.mavenexample.service;
 import com.opencsv.CSVReader;
 import org.mavenexample.client.WeatherAPIClientImpl;
 import org.mavenexample.forecast.Forecast;
+import org.mavenexample.forecastInput.CityState;
+import org.mavenexample.forecastInput.ForecastConversionUtil;
+import org.mavenexample.forecastInput.ForecastInput;
+import org.mavenexample.forecastInput.ZipCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,51 +22,22 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
         this.weatherAPIClientImpl = weatherAPIClientImpl;
     }
 
-    public static Result getResult(String[] args) {
-        String location = "";
-        String zipcode = "";
-        String city = "";
-        String state = "";
-
-        if (args.length == 1 && isZip(args[0])) {
-            zipcode = args[0]; // maybe shouldn't have this
-            location = zipcode;
-        } else {
-            for (String arg : args) {
-                location += arg + " "; // use string builder? but when I tried to, it caused issues
-            }
-
-            int commaIndex = location.indexOf(',');
-            if (commaIndex != -1) {
-                city = location.substring(0, commaIndex).trim();
-                state = location.substring(commaIndex + 1).trim();
-            }
-        }
-
-        // dumb check but trim wasn't working
-
-        if (location.charAt(location.length() - 1) == ' ') {
-            location = location.substring(0, location.length() - 1);
-        }
-
-        return new Result(zipcode, city, state, location);
+    public static ForecastInput getResult(String[] args) {
+        return ForecastConversionUtil.convertUserLocationToInput(args);
     }
 
     // Finds and returns the latitude and longitude of the given location. Calls on helper methods findZip and findCity
     // to find the location in the database and get the associated latitude and longitude. If there is no match, an
     // invalid location message is printed to the console.
 
-    // Zipcode zipcode
-    // CityState cityState
-    // 
-    public static String[] findLatLon(String zipcode, String city, String state) { // had args as a param
-//        String longitude = "";
-//        String latitude = "";
-
+    //use types here! switch statement
+    public static String[] findLatLon(ForecastInput input) { // had args as a param
         String[] result = new String[2];
 
-        if (isZip(zipcode)) {
-            String[] coords = findZip(zipcode);
+        // what should the switch input be?
+        if (input instanceof ZipCode) {
+            ZipCode zip = (ZipCode) input;
+            String[] coords = findZip(zip.zipCode());
             if (coords == null) {
                 System.out.println("Couldn't find zipcode.");
                 return null; // or break?
@@ -76,12 +51,11 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
 
             System.out.println(latitude + ", " + longitude);
             return result;
-        } else if (city != null && state != null) { // had args.length > 1
-            // look up city, state (col 3 and 4)
-            // finds first city, state listed (ex: if 3 renton, WA, finds the first one in csv file)
-            String[] coords = findCity(city, state);
+        } else if (input instanceof CityState) {
+            CityState cityState = (CityState) input;
+            String[] coords = findCity(cityState.city(), cityState.state());
             if (coords == null) {
-                System.out.println("Couldn't find " + city + ", " + state + ".");
+                System.out.println("Couldn't find " + cityState.getCityStateLoc() + ".");
                 return null; // or break?
             }
 
@@ -96,17 +70,57 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
             System.out.println("The location entered is invalid or doesn't exist in our database. " +
                     "Please try another location by re-entering the command. If entering a zipcode, ensure it is 5 " +
                     "digits long. If entering a city and state, make sure it is in the format \"city, state.\"");
-            return null;
+            return result;
         }
     }
 
-    // Verifies if the location is a zipcode or not by ensuring it is 5 positive integers.
-    public static boolean isZip(String location) {
-        if (location == null) { // sanity check
-            return false;
-        }
-        return (location.length() == 5 && location.matches("(?<!\\d)\\d{5}(?!\\d)")); // looked up this regex command (check on this)
-    }
+//    public static String[] findLatLon2(ForecastInput input) { // had args as a param
+    ////        String longitude = "";
+    ////        String latitude = "";
+//
+//        String[] result = new String[2];
+//
+//        // what should the switch input be?
+//        switch(input) {
+//            // say not supported by Java 17?
+//            case ZipCode zip:
+//                String[] coords1 = findZip(zip.zipCode());
+//                if (coords1 == null) {
+//                    System.out.println("Couldn't find zipcode.");
+//                    return null; // or break?
+//                }
+//
+//                // set lat and long
+//                String latitude1 = coords1[0];
+//                result[0] = latitude1;
+//                String longitude2 = coords1[1];
+//                result[1] = longitude2;
+//
+//                System.out.println(latitude1 + ", " + longitude2);
+//                return result;
+//                // break;
+//            case CityState cityState:
+//                String[] coords2 = findCity(cityState.city(), cityState.state());
+//                if (coords2 == null) {
+//                    System.out.println("Couldn't find " + cityState.getCityStateLoc() + ".");
+//                    return null; // or break?
+//                }
+//
+//                // set lat and long
+//                String latitude = coords2[0];
+//                result[0] = latitude;
+//                String longitude = coords2[1];
+//                result[1] = longitude;
+//                System.out.println("Latitude: " + latitude + ", " + "Longitude: " + longitude);
+//                return result;
+//            default:
+//                System.out.println("The location entered is invalid or doesn't exist in our database. " +
+//                        "Please try another location by re-entering the command. If entering a zipcode, ensure it is 5 " +
+//                        "digits long. If entering a city and state, make sure it is in the format \"city, state.\"");
+//                break;
+//        }
+//        return result;
+//    }
 
     // From the US Zips file, finds the data for the given zipcode and returns the latitude and longitude. If the
     // zipcode isn't found or if there is an error reading the file, corresponding messages are printed to the console.
@@ -174,18 +188,18 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
 
     @Override
     public LatLonResult getLatLon(String[] userLocation) {
-        Result result = getResult(userLocation);
-        String[] coords = findLatLon(result.zipcode(), result.city(), result.state());
+        ForecastInput location = getResult(userLocation);
+        String[] coords = findLatLon(location);
         LatLonResult latLonResult;
         if (coords[0] != null && coords[1] != null) {
-            latLonResult = new LatLonResult(coords[0], coords[1], result.location2());
-            return latLonResult;
+            if (location instanceof ZipCode) {
+                return new LatLonResult(coords[0], coords[1], ((ZipCode) location).zipCode());
+            } else if (location instanceof CityState) {
+                return new LatLonResult(coords[0], coords[1], ((CityState) location).getCityStateLoc());
+            }
         }
         return null;
     }
-
-    // maybe do try catch?
-    // sealed traits/interface?
 
     @Override
     public Forecast getForecast(String lat, String lon) throws IOException {
@@ -204,8 +218,5 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
         forecast.setLocation(latLon.location());
 
         return forecast;
-    }
-
-    public record Result(String zipcode, String city, String state, String location2) {
     }
 }
