@@ -39,12 +39,22 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
             }
         }
 
+        // dumb check but trim wasn't working
+
+        if (location.charAt(location.length() - 1) == ' ') {
+            location = location.substring(0, location.length() - 1);
+        }
+
         return new Result(zipcode, city, state, location);
     }
 
     // Finds and returns the latitude and longitude of the given location. Calls on helper methods findZip and findCity
     // to find the location in the database and get the associated latitude and longitude. If there is no match, an
     // invalid location message is printed to the console.
+
+    // Zipcode zipcode
+    // CityState cityState
+    // 
     public static String[] findLatLon(String zipcode, String city, String state) { // had args as a param
 //        String longitude = "";
 //        String latitude = "";
@@ -92,6 +102,9 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
 
     // Verifies if the location is a zipcode or not by ensuring it is 5 positive integers.
     public static boolean isZip(String location) {
+        if (location == null) { // sanity check
+            return false;
+        }
         return (location.length() == 5 && location.matches("(?<!\\d)\\d{5}(?!\\d)")); // looked up this regex command (check on this)
     }
 
@@ -171,6 +184,9 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
         return null;
     }
 
+    // maybe do try catch?
+    // sealed traits/interface?
+
     @Override
     public Forecast getForecast(String lat, String lon) throws IOException {
         return weatherAPIClientImpl.getForecast(lat, lon);
@@ -179,13 +195,14 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
     @Override
     public Forecast locationToForecast(String[] userLocation) throws IOException {
         // call getLatLon
-        // call getForecast
-        // return forecast?
         LatLonResult latLon = getLatLon(userLocation);
+
+        // call getForecast
         Forecast forecast = getForecast(latLon.lat(), latLon.lon());
 
         // set location for json output
         forecast.setLocation(latLon.location());
+
         return forecast;
     }
 

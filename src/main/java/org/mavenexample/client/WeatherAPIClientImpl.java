@@ -12,15 +12,16 @@ import java.io.IOException;
 public class WeatherAPIClientImpl implements WeatherAPIClient {
     private final RestClient restClient;
 
-    public WeatherAPIClientImpl(RestClient.Builder restClientBuilder) {
-        this.restClient = restClientBuilder.baseUrl("https://api.weather.gov").build();
+    public WeatherAPIClientImpl(RestClient restClient) { // had .Builder and it worked
+        this.restClient = restClient;
+//        this.restClient = restClient.baseUrl("https://api.weather.gov").build();
     }
 
     // first API call that uses the latitude and longitude for a given location
     public JsonNode getPoints(String lat, String lon) throws IOException {
         ObjectMapper objectMapper = new ObjectMapper();
-        String response =  this.restClient.get().uri("/points/{latitude},{longitude}/", lat,
-                lon).retrieve().body(String.class);
+        String response =  this.restClient.get().uri("/points/{latitude},{longitude}", lat,
+                lon).retrieve().body(String.class); // took out the backslash
         return objectMapper.readTree(response.getBytes());
     }
 
