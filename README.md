@@ -33,7 +33,7 @@ http://localhost:8080/forecast?userLocation=North_Bend,_WA OR http://localhost:8
 * To identify what port a program is listening to, do command: lsof -i:####, replacing #### with port number
   * To kill a port process, do command: kill PID, where PID is process number
 * To run spring boot program: mvn spring-boot:run
-* Make sure to have correct annotations for Spring Boot (ex: @SpringBootApplicaiton)
+* Make sure to have correct annotations for Spring Boot (ex: @SpringBootApplication)
 
 ## 📚 Resources
 * https://docs.spring.io/spring-boot/tutorial/first-application/index.html

@@ -112,11 +112,11 @@ public class ForecastLookupServiceTests {
         String[] sampleUserLocation = new String[]{"Seattle,", "WA"};
     }
 
-    @Test
-    public void testLocationToForecastException() {
-        assertThrows(IOException.class, () -> {
-            // some code here!
-            // what causes an exception to be thrown?
-        });
-    }
+//    @Test
+//    public void testLocationToForecastException() {
+//        assertThrows(IOException.class, () -> {
+//            // some code here!
+//            // what causes an exception to be thrown?
+//        });
+//    }
 }

@@ -14,7 +14,6 @@ public class WeatherAPIClientImpl implements WeatherAPIClient {
 
     public WeatherAPIClientImpl(RestClient restClient) { // had .Builder and it worked
         this.restClient = restClient;
-//        this.restClient = restClient.baseUrl("https://api.weather.gov").build();
     }
 
     // first API call that uses the latitude and longitude for a given location

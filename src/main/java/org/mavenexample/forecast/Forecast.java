@@ -27,8 +27,6 @@ public class Forecast {
                 "periods = " + properties.getPeriods();
     }
 
-    // saying getter and setter never used?
-
     // getter method
     public List<Period> getPeriods() {
         return properties.getPeriods();

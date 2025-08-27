@@ -4,7 +4,6 @@ import org.mavenexample.forecast.Forecast;
 
 import java.io.IOException;
 
-// do I need to do an extension of the other interface?
 public interface ForecastLookupService {
     record LatLonResult(String lat, String lon, String location) {
     }

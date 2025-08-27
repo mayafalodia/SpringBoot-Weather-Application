@@ -64,7 +64,7 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
             result[0] = latitude;
             String longitude = coords[1];
             result[1] = longitude;
-            System.out.println("Latitude: " + latitude + ", " + "Longitude: " + longitude);
+            System.out.println(latitude + ", " + longitude);
             return result;
         } else {
             System.out.println("The location entered is invalid or doesn't exist in our database. " +
@@ -74,10 +74,7 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
         }
     }
 
-//    public static String[] findLatLon2(ForecastInput input) { // had args as a param
-    ////        String longitude = "";
-    ////        String latitude = "";
-//
+//    public static String[] findLatLon(ForecastInput input) { // had args as a param
 //        String[] result = new String[2];
 //
 //        // what should the switch input be?
@@ -125,7 +122,7 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
     // From the US Zips file, finds the data for the given zipcode and returns the latitude and longitude. If the
     // zipcode isn't found or if there is an error reading the file, corresponding messages are printed to the console.
     public static String[] findZip(String zipcode) {
-        String csvFile = "/Users/maya.falodia/springbootMiniProject/SpringbootMiniProject/uszips.csv";
+        String csvFile = ForecastLookupServiceImpl.class.getClassLoader().getResource("uszips.csv").getPath();
         try (CSVReader reader = new CSVReader(new FileReader(csvFile))) {
             String[] labels = reader.readNext();
             if (labels == null) {
@@ -160,7 +157,7 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
     // there are multiple locations with the same city and state, the data for the first location is used. If there is
     // an error reading the file or the city, state isn't found, corresponding messages are printed to the console.
     public static String[] findCity(String city, String state) {
-        String csvFile = "/Users/maya.falodia/springbootMiniProject/SpringbootMiniProject/uszips.csv";
+        String csvFile = ForecastLookupServiceImpl.class.getClassLoader().getResource("uszips.csv").getPath();
         try (CSVReader reader = new CSVReader(new FileReader(csvFile))) {
             String[] labels = reader.readNext();
             if (labels == null) {
