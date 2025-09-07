@@ -188,7 +188,7 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
         ForecastInput location = getResult(userLocation);
         String[] coords = findLatLon(location);
         LatLonResult latLonResult;
-        if (coords[0] != null && coords[1] != null) {
+        if (coords != null && coords[0] != null && coords[1] != null) {
             if (location instanceof ZipCode) {
                 return new LatLonResult(coords[0], coords[1], ((ZipCode) location).zipCode());
             } else if (location instanceof CityState) {
