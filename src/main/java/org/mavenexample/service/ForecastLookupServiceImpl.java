@@ -34,7 +34,6 @@ public class ForecastLookupServiceImpl implements ForecastLookupService {
     public static String[] findLatLon(ForecastInput input) { // had args as a param
         String[] result = new String[2];
 
-        // what should the switch input be?
         if (input instanceof ZipCode) {
             ZipCode zip = (ZipCode) input;
             String[] coords = findZip(zip.zipCode());
